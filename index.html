@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة الكلمات - We Can 5</title>
+    <style>
+        /* إعدادات الخطوط والألوان الأساسية */
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #e0e7ff 0%, #fef3c7 100%);
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius: 20px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        /* الحاوية الرئيسية */
+        .app-container {
+            width: 100%;
+            max-width: 850px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            border: 3px solid #ffffff;
+        }
+
+        /* الشريط العلوي: العنوان والنقاط */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #e2e8f0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        .stat-score { color: #d97706; border-color: #fde68a; background: #fffbeb; }
+        .stat-streak { color: #e11d48; border-color: #fecdd3; background: #fff1f2; }
+
+        /* اختيار القسم (التصنيفات) */
+        .categories-wrapper {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 2px 8px 2px;
+            scrollbar-width: thin;
+        }
+
+        .cat-btn {
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cat-btn:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .cat-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        /* اختيار نمط اللعبة */
+        .modes-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 16px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            padding: 12px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-btn span.mode-icon {
+            font-size: 1.4rem;
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        /* شريط التقدم */
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 50px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #8b5cf6);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 50px;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-top: -10px;
+        }
+
+        /* منطقة اللعب الرئيسية */
+        .game-stage {
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* تنسيق النصوص الإنجليزية */
+        .en-text {
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+        }
+
+        /* ================= النمط 1: البطاقات التعليمية ================= */
+        .flashcard-scene {
+            width: 100%;
+            max-width: 440px;
+            height: 270px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin: 10px auto;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+            border: 3px solid #e0e7ff;
+            background: white;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            color: white;
+            border-color: #4338ca;
+        }
+
+        .card-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .card-word-en {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .card-word-ar {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .card-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+
+        .card-back .card-hint {
+            color: #e0e7ff;
+        }
+
+        .audio-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-audio {
+            background: #eef2ff;
+            color: var(--primary);
+            border: 2px solid #c7d2fe;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-audio:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .flashcard-actions {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 440px;
+            margin-top: 14px;
+        }
+
+        /* ================= النمط 2: تحدي الاختيارات ================= */
+        .quiz-prompt {
+            text-align: center;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 20px;
+            width: 100%;
+            border: 2px solid #e2e8f0;
+        }
+
+        .quiz-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 8px;
+        }
+
+        .quiz-question {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+        }
+
+        @media (max-width: 550px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #cbd5e1;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #a5b4fc;
+        }
+
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: var(--success);
+            color: #065f46;
+            box-shadow: 0 4px 0 var(--success);
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: var(--danger);
+            color: #991b1b;
+            box-shadow: 0 4px 0 var(--danger);
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* ================= النمط 3: ترتيب الحروف ================= */
+        .builder-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .builder-clue {
+            background: #fffbeb;
+            border: 2px solid #fde68a;
+            padding: 16px 24px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .builder-ar {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #b45309;
+        }
+
+        .answer-slots {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            min-height: 60px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 16px;
+            border: 2px dashed #94a3b8;
+            width: 100%;
+            direction: ltr;
+        }
+
+        .letter-slot {
+            width: 42px;
+            height: 48px;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 3px 0 #c7d2fe;
+            transition: transform 0.15s;
+        }
+
+        .letter-slot.space-slot {
+            width: 24px;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .letter-slot.empty {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .letters-pool {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            direction: ltr;
+            margin-top: 6px;
+        }
+
+        .letter-tile {
+            width: 46px;
+            height: 50px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-main);
+            cursor: pointer;
+            box-shadow: 0 4px 0 #94a3b8;
+            transition: all 0.15s;
+        }
+
+        .letter-tile:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: var(--secondary);
+        }
+
+        .letter-tile:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #94a3b8;
+        }
+
+        .letter-tile:disabled {
+            opacity: 0.25;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* الأزرار العامة */
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 4px 0 #059669;
+        }
+        .btn-success:hover { background: #059669; transform: translateY(-2px); }
+
+        .btn-warning {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 4px 0 #d97706;
+        }
+        .btn-warning:hover { background: #d97706; transform: translateY(-2px); }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 0 var(--primary-dark);
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid #cbd5e1;
+            color: var(--text-main);
+        }
+        .btn-outline:hover { background: #f1f5f9; }
+
+        /* شاشة النهاية والنتيجة */
+        .summary-screen {
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .trophy-icon {
+            font-size: 5rem;
+            animation: bounce 1.5s infinite;
+        }
+
+        .missed-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 600px;
+            margin: 10px 0;
+        }
+
+        .missed-chip {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 1px solid #fecaca;
+        }
+
+        /* رسالة التنبيه المخصصة (بديل alert) */
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1000;
+        }
+
+        .toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* كانفاس الاحتفال */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="toast" class="toast-msg"></div>
+
+<div class="app-container">
+    <!-- الرأس -->
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">🚀</div>
+            <div>
+                <h1>مغامرة الكلمات - We Can 5</h1>
+                <div class="subtitle">الصف السادس الابتدائي • تعلم، استمع، والعب!</div>
+            </div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-badge stat-score" title="النقاط">
+                <span>⭐</span>
+                <span id="score-display">0</span>
+            </div>
+            <div class="stat-badge stat-streak" title="سلسلة الإجابات الصحيحة">
+                <span>🔥</span>
+                <span id="streak-display">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط التصنيفات -->
+    <div class="categories-wrapper" id="categories-bar">
+        <!-- يتم توليد الأزرار عبر JS -->
+    </div>
+
+    <!-- شريط أنماط اللعب -->
+    <nav class="modes-nav">
+        <button class="mode-btn active" data-mode="flashcards" onclick="switchMode('flashcards')">
+            <span class="mode-icon">🗂️</span>
+            <span>بطاقات الحفظ والنطق</span>
+        </button>
+        <button class="mode-btn" data-mode="quiz" onclick="switchMode('quiz')">
+            <span class="mode-icon">⚡</span>
+            <span>تحدي الاختيارات</span>
+        </button>
+        <button class="mode-btn" data-mode="builder" onclick="switchMode('builder')">
+            <span class="mode-icon">🧩</span>
+            <span>ترتيب الحروف</span>
+        </button>
+    </nav>
+
+    <!-- شريط التقدم -->
+    <div class="progress-container">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-text" id="progress-text">الكلمة 1 من 10</div>
+
+    <!-- منطقة اللعب التفاعلية -->
+    <main class="game-stage" id="game-stage">
+        <!-- المحتوى يتغير ديناميكياً حسب النمط -->
+    </main>
+</div>
+
+<script>
+    // ==========================================
+    // 1. قاعدة بيانات الكلمات (مستخرجة من الكتاب)
+    // ==========================================
+    const VOCABULARY = [
+        // الصحة والصيدلية (Health & Pharmacy)
+        { en: "wash hands", ar: "يغسل اليدين", cat: "health", emoji: "🧼" },
+        { en: "soap", ar: "صابون", cat: "health", emoji: "🫧" },
+        { en: "water", ar: "ماء", cat: "health", emoji: "💧" },
+        { en: "local pharmacy", ar: "صيدلية محلية", cat: "health", emoji: "🏥" },
+        { en: "medicine", ar: "دواء", cat: "health", emoji: "💊" },
+        { en: "bandage", ar: "ضمادة", cat: "health", emoji: "🩹" },
+        { en: "fell over", ar: "سقط / وقع", cat: "health", emoji: "🤸" },
+        { en: "hurt", ar: "يؤذي / أصاب", cat: "health", emoji: "🤕" },
+        { en: "knee", ar: "ركبة", cat: "health", emoji: "🦵" },
+        { en: "cutting bread", ar: "يقطع الخبز", cat: "health", emoji: "🍞" },
+        { en: "knife", ar: "سكين", cat: "health", emoji: "🔪" },
+        { en: "sore", ar: "مؤلم / ملتهب", cat: "health", emoji: "😣" },
+        { en: "broken", ar: "مكسور", cat: "health", emoji: "🦴" },
+        { en: "break", ar: "يكسر", cat: "health", emoji: "💥" },
+        { en: "toe", ar: "إصبع القدم", cat: "health", emoji: "🦶" },
+        { en: "burned", ar: "حرق", cat: "health", emoji: "🔥" },
+        { en: "hand", ar: "يد", cat: "health", emoji: "✋" },
+        { en: "barbecue", ar: "شواية", cat: "health", emoji: "🍖" },
+
+        // الطعام والمطبخ (Food & Kitchen)
+        { en: "pepper", ar: "فلفل", cat: "food", emoji: "🌶️" },
+        { en: "cereal", ar: "حبوب الإفطار", cat: "food", emoji: "🥣" },
+        { en: "salt", ar: "ملح", cat: "food", emoji: "🧂" },
+        { en: "bread", ar: "خبز", cat: "food", emoji: "🥖" },
+        { en: "pizza", ar: "بيتزا", cat: "food", emoji: "🍕" },
+        { en: "jam", ar: "مربى", cat: "food", emoji: "🍓" },
+        { en: "olives", ar: "زيتون", cat: "food", emoji: "🫒" },
+        { en: "spoon", ar: "ملعقة", cat: "food", emoji: "🥄" },
+        { en: "fork", ar: "شوكة", cat: "food", emoji: "🍴" },
+        { en: "strawberries", ar: "فراولة", cat: "food", emoji: "🍓" },
+        { en: "eggs", ar: "بيض", cat: "food", emoji: "🥚" },
+        { en: "milk", ar: "حليب", cat: "food", emoji: "🥛" },
+
+        // الموسيقى والآلات (Music & Instruments)
+        { en: "instrument", ar: "آلة موسيقية", cat: "music", emoji: "🎼" },
+        { en: "program", ar: "برنامج", cat: "music", emoji: "📋" },
+        { en: "drums", ar: "طبول", cat: "music", emoji: "🥁" },
+        { en: "classical", ar: "كلاسيكي", cat: "music", emoji: "🎻" },
+        { en: "traditional", ar: "تقليدي", cat: "music", emoji: "🪘" },
+        { en: "jazz", ar: "موسيقى الجاز", cat: "music", emoji: "🎷" },
+        { en: "violin", ar: "كمان", cat: "music", emoji: "🎻" },
+        { en: "concert", ar: "حفل موسيقي", cat: "music", emoji: "🎤" },
+        { en: "music festival", ar: "مهرجان موسيقي", cat: "music", emoji: "🎪" },
+        { en: "famous", ar: "مشهور", cat: "music", emoji: "🌟" },
+
+        // الهوايات والاهتمامات (Hobbies & Interests)
+        { en: "playing chess", ar: "لعب الشطرنج", cat: "hobbies", emoji: "♟️" },
+        { en: "reading magazines", ar: "قراءة المجلات", cat: "hobbies", emoji: "📖" },
+        { en: "visiting pyramids", ar: "زيارة الأهرامات", cat: "hobbies", emoji: "🏜️" },
+        { en: "doing science experiments", ar: "إجراء التجارب العلمية", cat: "hobbies", emoji: "🧪" },
+        { en: "watching the moon", ar: "مشاهدة القمر", cat: "hobbies", emoji: "🌙" },
+        { en: "watching the sun", ar: "مشاهدة الشمس", cat: "hobbies", emoji: "☀️" },
+        { en: "midnight", ar: "منتصف الليل", cat: "hobbies", emoji: "🕛" },
+        { en: "midday", ar: "منتصف النهار", cat: "hobbies", emoji: "🌞" },
+        { en: "puzzles", ar: "ألغاز", cat: "hobbies", emoji: "🧩" },
+        { en: "writing poetry", ar: "كتابة الشعر", cat: "hobbies", emoji: "✍️" },
+        { en: "collecting coins", ar: "جمع العملات", cat: "hobbies", emoji: "🪙" },
+        { en: "collecting stamps", ar: "جمع الطوابع", cat: "hobbies", emoji: "✉️" },
+
+        // القصة وتكوين الكلمات (Story & Word Work)
+        { en: "popular", ar: "شائع / محبوب", cat: "story", emoji: "🔥" },
+        { en: "problem", ar: "مشكلة", cat: "story", emoji: "⚠️" },
+        { en: "friends", ar: "أصدقاء", cat: "story", emoji: "🤝" },
+        { en: "face", ar: "وجه", cat: "story", emoji: "😊" },
+        { en: "alive", ar: "على قيد الحياة", cat: "story", emoji: "💓" },
+        { en: "sing", ar: "يغني", cat: "story", emoji: "🎶" },
+        { en: "invite", ar: "يدعو", cat: "story", emoji: "📩" },
+        { en: "invitation", ar: "دعوة", cat: "story", emoji: "💌" },
+        { en: "collect", ar: "يجمع", cat: "story", emoji: "📥" },
+        { en: "collection", ar: "مجموعة", cat: "story", emoji: "🗃️" },
+        { en: "correct", ar: "يصحح", cat: "story", emoji: "✅" },
+        { en: "correction", ar: "تصحيح", cat: "story", emoji: "📝" },
+        { en: "invent", ar: "يخترع", cat: "story", emoji: "💡" },
+        { en: "invention", ar: "اختراع", cat: "story", emoji: "🤖" },
+        { en: "educate", ar: "يعلم", cat: "story", emoji: "👨‍🏫" },
+        { en: "education", ar: "تعليم", cat: "story", emoji: "🎓" },
+        { en: "react", ar: "يتفاعل", cat: "story", emoji: "😮" },
+        { en: "reaction", ar: "تفاعل", cat: "story", emoji: "⚗️" },
+        { en: "reflect", ar: "يعكس", cat: "story", emoji: "🪞" },
+        { en: "reflection", ar: "انعكاس", cat: "story", emoji: "🏞️" }
+    ];
+
+    const CATEGORIES = [
+        { id: "all", name: "الكل", icon: "🌟" },
+        { id: "health", name: "الصحة والصيدلية", icon: "🏥" },
+        { id: "food", name: "الطعام والمطبخ", icon: "🍕" },
+        { id: "music", name: "الموسيقى والآلات", icon: "🎸" },
+        { id: "hobbies", name: "الهوايات", icon: "🎨" },
+        { id: "story", name: "القصة والكلمات", icon: "📚" }
+    ];
+
+    // ==========================================
+    // 2. حالة اللعبة (Game State)
+    // ==========================================
+    let state = {
+        category: "all",
+        mode: "flashcards",
+        deck: [],
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        missedWords: [],
+        isFlipped: false,
+        quizAnswered: false,
+        builderSlots: [],
+        builderPool: []
+    };
+
+    // ==========================================
+    // 3. نظام الصوتيات (Web Audio API & Speech)
+    // ==========================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(130, now + 0.25);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'pop') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'win') {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(freq, now + i * 0.12);
+                    g.gain.setValueAtTime(0.2, now + i * 0.12);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.3);
+                    o.start(now + i * 0.12);
+                    o.stop(now + i * 0.12 + 0.3);
+                });
+            }
+        } catch (e) {
+            console.warn("Audio play failed:", e);
+        }
+    }
+
+    function speakWord(text, rate = 0.95) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = rate;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            showToast("متصفحك لا يدعم النطق الصوتي 🔇");
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ==========================================
+    // 4. تهيئة اللعبة وإدارة الجولات
+    // ==========================================
+    function init() {
+        renderCategories();
+        startRound();
+    }
+
+    function renderCategories() {
+        const bar = document.getElementById('categories-bar');
+        bar.innerHTML = CATEGORIES.map(cat => `
+            <button class="cat-btn ${state.category === cat.id ? 'active' : ''}" 
+                    onclick="selectCategory('${cat.id}')">
+                <span>${cat.icon}</span>
+                <span>${cat.name}</span>
+            </button>
+        `).join('');
+    }
+
+    function selectCategory(catId) {
+        playSound('pop');
+        state.category = catId;
+        renderCategories();
+        startRound();
+    }
+
+    function switchMode(mode) {
+        playSound('pop');
+        state.mode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        startRound();
+    }
+
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function startRound(customDeck = null) {
+        if (customDeck) {
+            state.deck = shuffleArray(customDeck);
+        } else {
+            let filtered = state.category === 'all' 
+                ? VOCABULARY 
+                : VOCABULARY.filter(w => w.cat === state.category);
+            
+            // في نمط ترتيب الحروف، نختار الكلمات القصيرة والمتوسطة أولاً لتكون ممتعة ومناسبة
+            if (state.mode === 'builder') {
+                const shortWords = filtered.filter(w => w.en.length <= 14);
+                filtered = shortWords.length >= 5 ? shortWords : filtered;
+            }
+            
+            state.deck = shuffleArray(filtered).slice(0, 12); // جولة من 12 كلمة
+        }
+
+        state.currentIndex = 0;
+        state.missedWords = [];
+        renderCurrentStep();
+    }
+
+    function updateStatsUI() {
+        document.getElementById('score-display').textContent = state.score;
+        document.getElementById('streak-display').textContent = state.streak;
+
+        const total = state.deck.length;
+        const current = Math.min(state.currentIndex + 1, total);
+        const pct = total > 0 ? ((state.currentIndex) / total) * 100 : 0;
+
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+        document.getElementById('progress-text').textContent = 
+            state.currentIndex >= total ? "اكتملت الجولة! 🎉" : `الكلمة ${current} من ${total}`;
+    }
+
+    function renderCurrentStep() {
+        updateStatsUI();
+        const stage = document.getElementById('game-stage');
+
+        if (state.currentIndex >= state.deck.length) {
+            renderSummaryScreen(stage);
+            return;
+        }
+
+        const wordObj = state.deck[state.currentIndex];
+
+        if (state.mode === 'flashcards') {
+            renderFlashcard(stage, wordObj);
+        } else if (state.mode === 'quiz') {
+            renderQuiz(stage, wordObj);
+        } else if (state.mode === 'builder') {
+            renderBuilder(stage, wordObj);
+        }
+    }
+
+    // ==========================================
+    // 5. النمط 1: البطاقات التعليمية (Flashcards)
+    // ==========================================
+    function renderFlashcard(stage, wordObj) {
+        state.isFlipped = false;
+        stage.innerHTML = `
+            <div class="flashcard-scene" onclick="flipCard()">
+                <div class="flashcard" id="flashcard-el">
+                    <div class="card-face card-front">
+                        <div class="card-emoji">${wordObj.emoji}</div>
+                        <div class="card-word-en en-text">${wordObj.en}</div>
+                        <div class="card-hint">👆 اضغط على البطاقة لرؤية المعنى</div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="card-emoji">${wordObj.emoji}</div>
+                        <div class="card-word-ar">${wordObj.ar}</div>
+                        <div class="en-text" style="font-size:1.2rem; opacity:0.9;">${wordObj.en}</div>
+                        <div class="card-hint">👆 اضغط للعودة</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audio-controls">
+                <button class="btn-audio" onclick="event.stopPropagation(); speakWord('${wordObj.en.replace(/'/g, "\\'")}', 0.95)">
+                    <span>🔊</span> استمع للنطق
+                </button>
+                <button class="btn-audio" onclick="event.stopPropagation(); speakWord('${wordObj.en.replace(/'/g, "\\'")}', 0.55)">
+                    <span>🐢</span> نطق بطيء
+                </button>
+            </div>
+
+            <div class="flashcard-actions">
+                <button class="btn btn-warning" onclick="handleFlashcardResult(false)">
+                    <span>🔄</span> أحتاج مراجعتها
+                </button>
+                <button class="btn btn-success" onclick="handleFlashcardResult(true)">
+                    <span>✅</span> حفظتها!
+                </button>
+            </div>
+        `;
+        // نطق الكلمة تلقائياً عند ظهور البطاقة
+        setTimeout(() => speakWord(wordObj.en, 0.95), 250);
+    }
+
+    function flipCard() {
+        playSound('pop');
+        state.isFlipped = !state.isFlipped;
+        const el = document.getElementById('flashcard-el');
+        if (el) el.classList.toggle('is-flipped', state.isFlipped);
+    }
+
+    function handleFlashcardResult(known) {
+        const wordObj = state.deck[state.currentIndex];
+        if (known) {
+            playSound('correct');
+            state.score += 10;
+            state.streak += 1;
+        } else {
+            playSound('pop');
+            state.streak = 0;
+            if (!state.missedWords.some(w => w.en === wordObj.en)) {
+                state.missedWords.push(wordObj);
+            }
+        }
+        state.currentIndex++;
+        renderCurrentStep();
+    }
+
+    // ==========================================
+    // 6. النمط 2: تحدي الاختيارات (Speed Quiz)
+    // ==========================================
+    function renderQuiz(stage, wordObj) {
+        state.quizAnswered = false;
+        // اختيار 3 إجابات خاطئة عشوائية
+        const others = shuffleArray(VOCABULARY.filter(w => w.en !== wordObj.en)).slice(0, 3);
+        const options = shuffleArray([wordObj, ...others]);
+
+        stage.innerHTML = `
+            <div class="quiz-prompt">
+                <div class="quiz-emoji">${wordObj.emoji}</div>
+                <div class="quiz-question en-text">${wordObj.en}</div>
+                <button class="btn-audio" style="margin: 0 auto;" onclick="speakWord('${wordObj.en.replace(/'/g, "\\'")}', 0.9)">
+                    <span>🔊</span> استمع للكلمة
+                </button>
+            </div>
+            <div class="options-grid">
+                ${options.map((opt, idx) => `
+                    <button class="option-btn" id="opt-${idx}" onclick="checkQuizAnswer(${idx}, '${opt.en.replace(/'/g, "\\'")}')">
+                        ${opt.ar}
+                    </button>
+                `).join('')}
+            </div>
+        `;
+        setTimeout(() => speakWord(wordObj.en, 0.95), 200);
+    }
+
+    function checkQuizAnswer(btnIndex, selectedEn) {
+        if (state.quizAnswered) return;
+        state.quizAnswered = true;
+
+        const wordObj = state.deck[state.currentIndex];
+        const isCorrect = selectedEn === wordObj.en;
+        const buttons = document.querySelectorAll('.option-btn');
+
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (isCorrect) {
+            playSound('correct');
+            document.getElementById(`opt-${btnIndex}`).classList.add('correct');
+            state.streak += 1;
+            const bonus = Math.min(state.streak * 2, 10);
+            state.score += 10 + bonus;
+            showToast(`أحسنت! +${10 + bonus} نقطة 🌟`);
+        } else {
+            playSound('wrong');
+            document.getElementById(`opt-${btnIndex}`).classList.add('wrong');
+            state.streak = 0;
+            if (!state.missedWords.some(w => w.en === wordObj.en)) {
+                state.missedWords.push(wordObj);
+            }
+            // إظهار الإجابة الصحيحة
+            buttons.forEach(btn => {
+                if (btn.textContent.trim() === wordObj.ar) {
+                    btn.classList.add('correct');
+                }
+            });
+            showToast(`الإجابة الصحيحة هي: ${wordObj.ar}`);
+        }
+
+        updateStatsUI();
+        setTimeout(() => {
+            state.currentIndex++;
+            renderCurrentStep();
+        }, 1300);
+    }
+
+    // ==========================================
+    // 7. النمط 3: ترتيب الحروف (Word Builder)
+    // ==========================================
+    function renderBuilder(stage, wordObj) {
+        const target = wordObj.en.toLowerCase();
+        // تجهيز الخانات (المسافات تملأ تلقائياً)
+        state.builderSlots = target.split('').map(ch => ch === ' ' ? ' ' : null);
+
+        // استخراج الحروف فقط وبعثرتها
+        const lettersOnly = target.split('').filter(ch => ch !== ' ');
+        state.builderPool = shuffleArray(lettersOnly.map((ch, idx) => ({
+            id: idx,
+            char: ch,
+            used: false
+        })));
+
+        stage.innerHTML = `
+            <div class="builder-container">
+                <div class="builder-clue">
+                    <div style="font-size: 2.8rem; margin-bottom: 4px;">${wordObj.emoji}</div>
+                    <div class="builder-ar">${wordObj.ar}</div>
+                    <div style="margin-top:8px;">
+                        <button class="btn-audio" style="margin:0 auto;" onclick="speakWord('${wordObj.en.replace(/'/g, "\\'")}', 0.85)">
+                            <span>🔊</span> تلميح صوتي
+                        </button>
+                    </div>
+                </div>
+
+                <div class="answer-slots" id="answer-slots"></div>
+                <div class="letters-pool" id="letters-pool"></div>
+
+                <div style="display:flex; gap:10px; width:100%; max-width:400px; margin-top:8px;">
+                    <button class="btn btn-outline" onclick="clearBuilder()">
+                        <span>🧹</span> مسح
+                    </button>
+                    <button class="btn btn-warning" onclick="giveBuilderHint()">
+                        <span>💡</span> اكشف حرفاً
+                    </button>
+                </div>
+            </div>
+        `;
+        updateBuilderUI();
+    }
+
+    function updateBuilderUI() {
+        const slotsEl = document.getElementById('answer-slots');
+        const poolEl = document.getElementById('letters-pool');
+        if (!slotsEl || !poolEl) return;
+
+        slotsEl.innerHTML = state.builderSlots.map((val, idx) => {
+            if (val === ' ') return `<div class="letter-slot space-slot"></div>`;
+            if (val === null) return `<div class="letter-slot empty"></div>`;
+            return `<div class="letter-slot" onclick="removeBuilderLetter(${idx})">${val.char}</div>`;
+        }).join('');
+
+        poolEl.innerHTML = state.builderPool.map((item, idx) => `
+            <button class="letter-tile" ${item.used ? 'disabled' : ''} onclick="pickBuilderLetter(${idx})">
+                ${item.char}
+            </button>
+        `).join('');
+    }
+
+    function pickBuilderLetter(poolIdx) {
+        const item = state.builderPool[poolIdx];
+        if (item.used) return;
+
+        const emptyIdx = state.builderSlots.findIndex(s => s === null);
+        if (emptyIdx === -1) return;
+
+        playSound('pop');
+        item.used = true;
+        state.builderSlots[emptyIdx] = item;
+        updateBuilderUI();
+        checkBuilderCompletion();
+    }
+
+    function removeBuilderLetter(slotIdx) {
+        const item = state.builderSlots[slotIdx];
+        if (!item || item === ' ') return;
+
+        playSound('pop');
+        item.used = false;
+        state.builderSlots[slotIdx] = null;
+        updateBuilderUI();
+    }
+
+    function clearBuilder() {
+        playSound('pop');
+        state.builderPool.forEach(p => p.used = false);
+        state.builderSlots = state.builderSlots.map(s => s === ' ' ? ' ' : null);
+        updateBuilderUI();
+    }
+
+    function giveBuilderHint() {
+        const wordObj = state.deck[state.currentIndex];
+        const target = wordObj.en.toLowerCase();
+        const emptyIdx = state.builderSlots.findIndex(s => s === null);
+        if (emptyIdx === -1) return;
+
+        const neededChar = target[emptyIdx];
+        const poolIdx = state.builderPool.findIndex(p => !p.used && p.char === neededChar);
+        if (poolIdx !== -1) {
+            pickBuilderLetter(poolIdx);
+        }
+    }
+
+    function checkBuilderCompletion() {
+        if (state.builderSlots.some(s => s === null)) return;
+
+        const wordObj = state.deck[state.currentIndex];
+        const builtWord = state.builderSlots.map(s => s === ' ' ? ' ' : s.char).join('');
+        const isCorrect = builtWord === wordObj.en.toLowerCase();
+
+        if (isCorrect) {
+            playSound('correct');
+            speakWord(wordObj.en, 0.95);
+            state.score += 15;
+            state.streak += 1;
+            updateStatsUI();
+            showToast("رائع! إملاء صحيح 100% 🎉");
+
+            document.querySelectorAll('.letter-slot:not(.space-slot)').forEach(el => {
+                el.style.background = '#dcfce7';
+                el.style.borderColor = '#10b981';
+                el.style.color = '#065f46';
+            });
+
+            setTimeout(() => {
+                state.currentIndex++;
+                renderCurrentStep();
+            }, 1300);
+        } else {
+            playSound('wrong');
+            state.streak = 0;
+            updateStatsUI();
+            if (!state.missedWords.some(w => w.en === wordObj.en)) {
+                state.missedWords.push(wordObj);
+            }
+            showToast("حاول مرة أخرى! ترتيب الحروف غير صحيح ❌");
+            setTimeout(clearBuilder, 800);
+        }
+    }
+
+    // ==========================================
+    // 8. شاشة النهاية والاحتفال
+    // ==========================================
+    function renderSummaryScreen(stage) {
+        document.getElementById('progress-fill').style.width = '100%';
+        playSound('win');
+        launchConfetti();
+
+        const hasMissed = state.missedWords.length > 0;
+
+        stage.innerHTML = `
+            <div class="summary-screen">
+                <div class="trophy-icon">🏆</div>
+                <h2 style="font-size: 1.8rem; color: var(--primary);">بطل! أنهيت الجولة بنجاح!</h2>
+                <p style="font-size: 1.1rem; color: var(--text-muted);">
+                    مجموع نقاطك الحالي: <strong style="color:#d97706; font-size:1.3rem;">${state.score} ⭐</strong>
+                </p>
+
+                ${hasMissed ? `
+                    <div style="background:#fff1f2; padding:16px; border-radius:16px; border:2px solid #fecdd3; width:100%;">
+                        <div style="font-weight:700; color:#be123c; margin-bottom:8px;">
+                            كلمات تحتاج إلى تدريب إضافي (${state.missedWords.length}):
+                        </div>
+                        <div class="missed-list">
+                            ${state.missedWords.map(w => `
+                                <span class="missed-chip"><span class="en-text">${w.en}</span> - ${w.ar}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : `
+                    <div style="background:#dcfce7; color:#065f46; padding:12px 20px; border-radius:14px; font-weight:700;">
+                        🌟 أداء مثالي! لم تخطئ في أي كلمة!
+                    </div>
+                `}
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; width:100%; max-width:480px; margin-top:10px;">
+                    ${hasMissed ? `
+                        <button class="btn btn-warning" onclick="reviewMissed()">
+                            <span>🎯</span> مراجعة الكلمات الصعبة
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-primary" onclick="startRound()">
+                        <span>🔄</span> جولة جديدة
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function reviewMissed() {
+        const toReview = [...state.missedWords];
+        startRound(toReview);
+    }
+
+    // ==========================================
+    // 9. تأثير قصاصات الاحتفال (Confetti)
+    // ==========================================
+    function launchConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4'];
+        const particles = Array.from({ length: 90 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * 10 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            tilt: Math.random() * 10 - 5
+        }));
+
+        let frame = 0;
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.r * 1.5, p.r);
+                p.y += p.d * 0.4;
+                p.x += Math.sin(frame * 0.05 + p.tilt) * 1.5;
+            });
+            frame++;
+            if (frame < 140) {
+                requestAnimationFrame(draw);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+        draw();
+    }
+
+    // تشغيل اللعبة عند تحميل الصفحة
+    window.onload = init;
+</script>
+</body>
+</html>
